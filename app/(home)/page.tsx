@@ -1,34 +1,69 @@
 "use client";
 
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import styles from "./Home.module.css";
 import { FlightLogService } from "../(flightlog)/fightlog.service";
 import LogCard from "../(flightlog)/LogCard";
 import LogForm from "../(flightlog)/LogForm";
-// import BoardingPassCard from "../(boardingpass)/BoardingPassCard";
+import { FlightLog } from "../(flightlog)/flightlog.types";
+import {
+  calculateRouteAverages,
+  printRouteAverages,
+} from "../(flightlog)/flightlog.utils";
 
 const flightLogService = new FlightLogService();
 
-export default function Home() {
-  const [logs, setLogs] = useState([]);
+function formatDuration(seconds: number) {
+  const roundedSeconds = Math.round(seconds);
 
-  const handleAddLog = useCallback(
-    (log) => {
-      logs.push(log);
-      setLogs(logs);
-    },
-    [logs]
-  );
+  if (roundedSeconds >= 3600 && roundedSeconds % 3600 === 0) {
+    return `${roundedSeconds / 3600} hour`;
+  }
+
+  return `${roundedSeconds} sec`;
+}
+
+function formatAverageText(routeAverages) {
+  if (routeAverages.length === 0) {
+    return "No completed flights to calculate average travel time.";
+  }
+
+  return routeAverages
+    .map(({ route, averageTime }) => {
+      const routeText = route.replace(" -> ", " to ");
+      return `${routeText} : ${formatDuration(averageTime)}`;
+    })
+    .join("\n");
+}
+
+export default function Home() {
+  const [logs, setLogs] = useState<FlightLog[]>([]);
+  const [averageText, setAverageText] = useState("");
+
+  const handleAddLog = useCallback((log: FlightLog) => {
+    setLogs((currentLogs) => [...currentLogs, log]);
+  }, []);
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchLogs = async () => {
       const data = await flightLogService.getLogs();
-      setLogs(data);
+      setLogs(data as FlightLog[]);
     };
 
-    fetch();
+    fetchLogs();
   }, []);
+
+  const routeAverages = useMemo(() => {
+    return calculateRouteAverages(logs);
+  }, [logs]);
+
+  const handlePrintAverageTime = useCallback(() => {
+    printRouteAverages(routeAverages);
+
+    const text = formatAverageText(routeAverages);
+    setAverageText(text);
+  }, [routeAverages]);
 
   return (
     <div className={styles.container}>
@@ -36,41 +71,54 @@ export default function Home() {
         <h1 className={styles.title}>
           Welcome to <a href="https://nextjs.org">Next Airline!</a>
         </h1>
+
         <p className={styles.description}>
-          Get started by editing{" "}
-          <code className={styles.code}>app/(home)/page.tsx</code>
+          Log departures and arrivals, then print average travel time by route.
         </p>
+
         <div className={styles.card} style={{ margin: 16, width: "100%" }}>
           <h2>Flight Logs</h2>
-          <LogCard style={{ width: "100%" }} data={logs}></LogCard>
+
+          <LogCard data={logs} />
+
+          <button
+            type="button"
+            onClick={handlePrintAverageTime}
+            style={{ marginTop: 16 }}
+          >
+            Print avg time to console
+          </button>
+
+          {averageText && (
+            <pre
+              style={{
+                marginTop: 16,
+                padding: 12,
+                backgroundColor: "#222",
+                color: "white",
+                fontSize: 18,
+                whiteSpace: "pre-wrap",
+              }}
+            >
+              {averageText}
+            </pre>
+          )}
         </div>
+
         <div className={styles.card} style={{ margin: 16, width: "100%" }}>
           <h2>Departure Logging</h2>
-          <LogForm
-            style={{ width: "100%" }}
-            data={logs}
-            type={"departure"}
-            onSubmit={handleAddLog}
-          ></LogForm>
+          <LogForm type="departure" onSubmit={handleAddLog} />
         </div>
+
         <div className={styles.card} style={{ margin: 16, width: "100%" }}>
           <h2>Arrival Logging</h2>
-          <LogForm
-            style={{ width: "100%" }}
-            data={logs}
-            type={"arrival"}
-            onSubmit={handleAddLog}
-          ></LogForm>
+          <LogForm type="arrival" onSubmit={handleAddLog} />
         </div>
-        {/* Render boarding pass here */}
-        {/* {[].map((_, i) => ( */}
-        {/*   <BoardingPassCard key={i} /> */}
-        {/* ))} */}
       </main>
 
       <footer className={styles.footer}>
         <a
-          href="https://vercel.com?utm_source=create-next-app&utm_medium=default-template&utm_campaign=create-next-app"
+          href="https://vercel.com"
           target="_blank"
           rel="noopener noreferrer"
         >
