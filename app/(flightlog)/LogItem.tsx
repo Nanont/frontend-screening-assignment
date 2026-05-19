@@ -1,5 +1,6 @@
 function LogItem(props) {
   const { item } = props;
+
   return (
     <div style={{ display: "flex" }}>
       <span style={{ flex: 1 }}>{item.passengerName}</span>

@@ -12,7 +12,22 @@ function LogForm(props) {
   const [formData, setFormData] = useState(emptyForm);
 
   const handleSubmit = useCallback(() => {
-    onSubmit({ ...formData, type });
+    if (!formData.passengerName || !formData.airport || !formData.timestamp) {
+      return;
+    }
+
+    const timestamp = Number(formData.timestamp);
+
+    if (Number.isNaN(timestamp)) {
+      return;
+    }
+
+    onSubmit({
+      ...formData,
+      timestamp,
+      type,
+    });
+
     setFormData(emptyForm);
   }, [formData, type, onSubmit]);
 
@@ -28,17 +43,18 @@ function LogForm(props) {
       <div
         style={{ flex: 1, display: "flex", flexDirection: "column", rowGap: 4 }}
       >
-        <label htmlFor="pname" style={{ fontWeight: "bold" }}>
+        <label htmlFor="passengerName" style={{ fontWeight: "bold" }}>
           Passenger Name:
         </label>
         <input
           type="text"
-          id="pname"
-          name="pname"
+          id="passengerName"
+          name="passengerName"
           value={formData.passengerName}
           onChange={handleChange}
         />
       </div>
+
       <div
         style={{ flex: 1, display: "flex", flexDirection: "column", rowGap: 4 }}
       >
@@ -53,6 +69,7 @@ function LogForm(props) {
           onChange={handleChange}
         />
       </div>
+
       <div
         style={{ flex: 1, display: "flex", flexDirection: "column", rowGap: 4 }}
       >
@@ -60,13 +77,14 @@ function LogForm(props) {
           Timestamp:
         </label>
         <input
-          type="text"
+          type="number"
           id="timestamp"
           name="timestamp"
           value={formData.timestamp}
           onChange={handleChange}
         />
       </div>
+
       <div style={{ flex: 1, display: "flex", alignItems: "flex-end" }}>
         <button onClick={handleSubmit}>Submit</button>
       </div>
