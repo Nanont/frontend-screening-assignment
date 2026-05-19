@@ -1,34 +1,35 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Next Airline - Frontend Screening Assignment
 
-## Getting Started
-
-First, run the development server:
+## How to run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in the browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Completed requirements
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+- Fixed app bugs so the web app can run and update logs correctly.
+- Added **Print avg time to console** button.
+- The average travel time is calculated by matching each passenger's departure log with their arrival log.
+- Passengers without an arrival log are ignored.
+- The result is printed with `console.table()`.
 
-## Learn More
+## Extra selected
 
-To learn more about Next.js, take a look at the following resources:
+- Optimized average result lookup by precomputing route averages with `useMemo`, so clicking the print button only prints the already-prepared result.
+- Refactored shared types and average calculation logic into separate files:
+  - `app/(flightlog)/flightlog.types.ts`
+  - `app/(flightlog)/flightlog.utils.ts`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+The initial completed route is:
 
-## Deploy on Vercel
+```text
+cherprang: bangkok -> tokyo, travel time = 5
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+`sita` is not included because she has a departure log but no arrival log.
